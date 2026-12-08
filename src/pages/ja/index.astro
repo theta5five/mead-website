@@ -1,17 +1,17 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { content } from "../../content/site";
+import { content, withBase } from "../../content/site";
 const c = content.ja.home;
 ---
 <BaseLayout lang="ja" page="home">
-  <section class="hero">
+  <section class="hero" style={`--hero-image: url('${withBase("/images/hero-landscape.svg")}')`}>
     <div class="container hero-inner">
       <p class="eyebrow">{c.eyebrow}</p>
       <h1>{c.title}<span>{c.titleSecond}</span></h1>
       <p class="hero-copy">{c.body}</p>
       <div class="actions">
-        <a class="button button-primary" href="/ja/founders/">{c.primaryCta}</a>
-        <a class="button button-secondary" href="/ja/approach/">{c.secondaryCta}</a>
+        <a class="button button-primary" href={withBase("/ja/founders/")}>{c.primaryCta}</a>
+        <a class="button button-secondary" href={withBase("/ja/approach/")}>{c.secondaryCta}</a>
       </div>
     </div>
   </section>

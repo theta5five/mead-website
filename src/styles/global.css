@@ -41,8 +41,8 @@ main { flex: 1; }
 .nav a:hover, .nav a[aria-current="page"], .language a[aria-current="page"] { color: var(--olive); }
 .language { display: flex; gap: 9px; white-space: nowrap; }
 .language a + a { border-left: 1px solid var(--line); padding-left: 9px; }
-.hero { position: relative; min-height: 590px; display: flex; align-items: center; overflow: hidden; background: var(--olive); color: #fff; }
-.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,39,29,.78), rgba(25,39,29,.25)), url('/images/hero-landscape.svg') center 48% / cover; opacity: .96; }
+.hero { position: relative; min-height: 590px; display: flex; align-items: center; overflow: hidden; background: var(--olive); color: #fff; --hero-image: linear-gradient(135deg, var(--sage), var(--olive)); }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,39,29,.78), rgba(25,39,29,.25)), var(--hero-image) center 48% / cover; opacity: .96; }
 .hero-inner { position: relative; z-index: 1; padding-block: 100px; }
 .eyebrow { color: var(--amber); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 18px; }
 .hero .eyebrow { color: #e7c49c; }

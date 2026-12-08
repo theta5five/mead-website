@@ -12,7 +12,8 @@ npm install
 npm run dev
 ```
 
-The dev server runs at http://localhost:4321 by default.
+The dev server serves the site under the configured `base` path:
+http://localhost:4321/mead-website/ (see `astro.config.mjs`).
 
 Per the repository's `AGENTS.md`, agent/dev sessions should run the server in
 background mode:

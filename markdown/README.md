@@ -15,6 +15,7 @@ Company website (Astro, bilingual English/Japanese).
 | [ROADMAP.md](ROADMAP.md) | Phased plan from scaffold to launch |
 | [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) | Everything that must be true before the site goes public |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Local development, Docker, builds, and production hosting |
+| [GITHUB-PAGES.md](GITHUB-PAGES.md) | Walkthrough for publishing to GitHub Pages (base path, Actions, custom domain) |
 | [CHANGELOG.md](CHANGELOG.md) | Log of notable changes to the site |
 
 ## Source material

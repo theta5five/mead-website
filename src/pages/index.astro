@@ -1,3 +1,5 @@
 ---
-return Astro.redirect("/en/");
+import { withBase } from "../content/site";
+
+return Astro.redirect(withBase("/en/"));
 ---

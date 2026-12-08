@@ -1,3 +1,10 @@
+// GitHub Pages project sites are served from a subpath (e.g. /mead-website/).
+// import.meta.env.BASE_URL is "/mead-website/" on Pages and "/" locally.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** Prefix a root-absolute path with the configured site base path. */
+export const withBase = (path: string) => `${base}${path}`;
+
 export const company = {
   name: "[Company Name]",
   shortName: "[Company Name]",
@@ -9,18 +16,18 @@ export const company = {
 
 export const navigation = {
   en: [
-    { href: "/en/", label: "Home", key: "home" },
-    { href: "/en/approach/", label: "Our Approach", key: "approach" },
-    { href: "/en/founders/", label: "Founders", key: "founders" },
-    { href: "/en/region/", label: "Our Region", key: "region" },
-    { href: "/en/contact/", label: "Contact", key: "contact" },
+    { href: withBase("/en/"), label: "Home", key: "home" },
+    { href: withBase("/en/approach/"), label: "Our Approach", key: "approach" },
+    { href: withBase("/en/founders/"), label: "Founders", key: "founders" },
+    { href: withBase("/en/region/"), label: "Our Region", key: "region" },
+    { href: withBase("/en/contact/"), label: "Contact", key: "contact" },
   ],
   ja: [
-    { href: "/ja/", label: "ホーム", key: "home" },
-    { href: "/ja/approach/", label: "私たちの姿勢", key: "approach" },
-    { href: "/ja/founders/", label: "創業者", key: "founders" },
-    { href: "/ja/region/", label: "地域と蜂蜜", key: "region" },
-    { href: "/ja/contact/", label: "お問い合わせ", key: "contact" },
+    { href: withBase("/ja/"), label: "ホーム", key: "home" },
+    { href: withBase("/ja/approach/"), label: "私たちの姿勢", key: "approach" },
+    { href: withBase("/ja/founders/"), label: "創業者", key: "founders" },
+    { href: withBase("/ja/region/"), label: "地域と蜂蜜", key: "region" },
+    { href: withBase("/ja/contact/"), label: "お問い合わせ", key: "contact" },
   ],
 };
 

@@ -15,14 +15,15 @@ npm install
 npm run dev
 ```
 
-The dev server prints its URL (default: http://localhost:4321).
+The dev server prints its URL. With the GitHub Pages `base` configured, the
+site is served under http://localhost:4321/mead-website/.
 
 Open:
 
-- English: http://localhost:4321/en/
-- Japanese: http://localhost:4321/ja/
+- English: http://localhost:4321/mead-website/en/
+- Japanese: http://localhost:4321/mead-website/ja/
 
-The root `/` redirects to `/en/`.
+The root redirects to the English home page.
 
 ## Run locally with Docker
 

@@ -1,23 +1,23 @@
 ---
 import "../styles/global.css";
-import { company, navigation } from "../content/site";
+import { company, navigation, withBase } from "../content/site";
 
 const { lang = "en", page = "home", title } = Astro.props;
 const isJapanese = lang === "ja";
 const navItems = navigation[lang];
-const currentPath = Astro.url.pathname;
 const pageTitle = title ? `${title} | ${company.name}` : company.name;
 const description = isJapanese
   ? "南カリフォルニアの蜂蜜を大切にするミードメーカー。"
   : "A Southern California mead company grounded in regional honey, technical precision, and craftsmanship.";
-const languagePath = (target) => currentPath.replace(/^\/(en|ja)(?=\/|$)/, `/${target}`);
+const languagePath = (target) =>
+  withBase(page === "home" ? `/${target}/` : `/${target}/${page}/`);
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -29,7 +29,7 @@ const languagePath = (target) => currentPath.replace(/^\/(en|ja)(?=\/|$)/, `/${t
     <div class="site-shell">
       <header class="site-header">
         <div class="container header-inner">
-          <a class="brand" href={`/${lang}/`} aria-label={company.name}>
+          <a class="brand" href={withBase(`/${lang}/`)} aria-label={company.name}>
             <strong>{company.name}</strong>
             <span>{isJapanese ? "南カリフォルニア" : "Southern California"}</span>
           </a>

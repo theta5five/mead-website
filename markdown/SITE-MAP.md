@@ -19,6 +19,11 @@
 URLs use trailing slashes because Astro's default build format is directory
 (`/en/approach/index.html`).
 
+> **Deployment base path:** the site is configured for a GitHub Pages project
+> site, so every URL is served under `/mead-website/` (e.g.
+> `/mead-website/en/approach/`). Internal links are built with `withBase()` from
+> `src/content/site.ts`. See [GITHUB-PAGES.md](GITHUB-PAGES.md).
+
 ## Navigation
 
 - Header nav items come from `navigation.en` / `navigation.ja` in

@@ -1,13 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { content } from "../../content/site";
+import { content, withBase } from "../../content/site";
 const c = content.ja.region;
 ---
 <BaseLayout lang="ja" page="region" title="地域と蜂蜜">
   <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
   <section class="page-content"><div class="container">
     <div class="placeholder-note">写真の差し替え箇所：在来植生、果樹園、農場、養蜂、季節ごとの景観をバランスよく使用してください。</div>
-    <img class="region-image" src="/images/region-landscape.svg" alt="南カリフォルニアの多様な農業と自然の景観" />
+    <img class="region-image" src={withBase("/images/region-landscape.svg")} alt="南カリフォルニアの多様な農業と自然の景観" />
     <div class="card-grid">{c.sections.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div>
   </div></section>
 </BaseLayout>

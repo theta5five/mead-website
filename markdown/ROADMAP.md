@@ -57,7 +57,7 @@ Phased plan. Check items off as they are completed; keep this file in sync with
 - [ ] Add Open Graph image
 - [ ] Self-host fonts (optional, for offline/privacy)
 - [ ] Accessibility pass (contrast, language attributes, focus states)
-- [ ] Production deployment target and domain
+- [ ] Production deployment target and domain (GitHub Pages: [GITHUB-PAGES.md](GITHUB-PAGES.md))
 - See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)
 
 ## Later / optional
