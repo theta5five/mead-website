@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.approach;
+---
+<BaseLayout lang="ja" page="approach" title="私たちの姿勢">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container card-grid">{c.pillars.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div></section>
+</BaseLayout>

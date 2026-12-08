@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.home;
+---
+<BaseLayout lang="ja" page="home">
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1>{c.title}<span>{c.titleSecond}</span></h1>
+      <p class="hero-copy">{c.body}</p>
+      <div class="actions">
+        <a class="button button-primary" href="/ja/founders/">{c.primaryCta}</a>
+        <a class="button button-secondary" href="/ja/approach/">{c.secondaryCta}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container section-heading">
+      <p class="eyebrow">私たちの出発点</p>
+      <h2>{c.introTitle}</h2>
+      <p class="lead">{c.introBody}</p>
+    </div>
+  </section>
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">大切にしていること</p>
+        <h2>伝統を基礎に。技術を大切に。地域の個性を表現する。</h2>
+      </div>
+      <div class="card-grid">
+        <article class="card"><h3>伝統</h3><p>ミードの伝統と、農産物としての蜂蜜への敬意。</p></article>
+        <article class="card"><h3>精度</h3><p>丁寧な工程管理、測定、品質への取り組み。</p></article>
+        <article class="card"><h3>土地</h3><p>南カリフォルニアの多様な自然、養蜂、農業とのつながり。</p></article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

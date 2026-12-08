@@ -1,0 +1,60 @@
+---
+import "../styles/global.css";
+import { company, navigation } from "../content/site";
+
+const { lang = "en", page = "home", title } = Astro.props;
+const isJapanese = lang === "ja";
+const navItems = navigation[lang];
+const currentPath = Astro.url.pathname;
+const pageTitle = title ? `${title} | ${company.name}` : company.name;
+const description = isJapanese
+  ? "南カリフォルニアの蜂蜜を大切にするミードメーカー。"
+  : "A Southern California mead company grounded in regional honey, technical precision, and craftsmanship.";
+const languagePath = (target) => currentPath.replace(/^\/(en|ja)(?=\/|$)/, `/${target}`);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={isJapanese ? "ja_JP" : "en_US"} />
+    <title>{pageTitle}</title>
+  </head>
+  <body lang={lang}>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href={`/${lang}/`} aria-label={company.name}>
+            <strong>{company.name}</strong>
+            <span>{isJapanese ? "南カリフォルニア" : "Southern California"}</span>
+          </a>
+          <div class="header-right">
+            <nav class="nav" aria-label={isJapanese ? "メインナビゲーション" : "Main navigation"}>
+              {navItems.map((item) => (
+                <a href={item.href} aria-current={page === item.key ? "page" : undefined}>{item.label}</a>
+              ))}
+            </nav>
+            <div class="language" aria-label="Language">
+              <a href={languagePath("en")} aria-current={!isJapanese ? "page" : undefined}>EN</a>
+              <a href={languagePath("ja")} aria-current={isJapanese ? "page" : undefined}>日本語</a>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span>© {new Date().getFullYear()} {company.name}</span>
+          <span>{isJapanese ? "南カリフォルニア、アメリカ合衆国" : "Southern California, United States"}</span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

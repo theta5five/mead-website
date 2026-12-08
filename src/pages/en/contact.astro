@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content, company } from "../../content/site";
+const c = content.en.contact;
+---
+<BaseLayout lang="en" page="contact" title="Contact">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container"><div class="contact-panel"><h2>{c.emailLabel}</h2><p><a href={`mailto:${company.email}`}>{company.email}</a></p><p>{c.note}</p></div></div></section>
+</BaseLayout>

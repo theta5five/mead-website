@@ -1,0 +1,628 @@
+from pathlib import Path
+import textwrap, zipfile, os
+
+root = Path("/mnt/data/socal-mead-site")
+files = {
+"package.json": r'''{
+  "name": "socal-mead-company-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  }
+}
+''',
+"astro.config.mjs": r'''import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  site: "https://example.com",
+  output: "static"
+});
+''',
+"tsconfig.json": r'''{
+  "extends": "astro/tsconfigs/strict"
+}
+''',
+"Dockerfile": r'''FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 4321
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+''',
+"docker-compose.yml": r'''services:
+  website:
+    build: .
+    ports:
+      - "4321:4321"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
+
+volumes:
+  node_modules:
+''',
+".dockerignore": r'''node_modules
+dist
+.git
+.DS_Store
+''',
+"README.md": r'''# Southern California Mead Company Website
+
+A small bilingual (English/Japanese) Astro site scaffold, intended for local Docker development.
+
+## Run locally with Docker
+
+From this directory:
+
+```bash
+docker compose up --build
+```
+
+Open:
+
+- English: http://localhost:4321/en/
+- Japanese: http://localhost:4321/ja/
+
+Stop with `Ctrl+C`, or run `docker compose down`.
+
+## Run without Docker
+
+Requires Node.js 22 or later:
+
+```bash
+npm install
+npm run dev -- --host 0.0.0.0
+```
+
+## Where to edit content
+
+- `src/content/site.ts` — shared company details, navigation labels, placeholder founder bios, and page copy.
+- `src/pages/en/` — English page routes.
+- `src/pages/ja/` — Japanese page routes.
+- `public/images/` — add approved company photography here.
+- `src/styles/global.css` — colors, typography, spacing, and responsive styles.
+
+The current copy is intentionally provisional. Replace all bracketed placeholders and review Japanese copy with a professional Japanese-language editor before publication.
+
+## Current routes
+
+| English | Japanese |
+|---|---|
+| `/en/` | `/ja/` |
+| `/en/approach/` | `/ja/approach/` |
+| `/en/founders/` | `/ja/founders/` |
+| `/en/region/` | `/ja/region/` |
+| `/en/contact/` | `/ja/contact/` |
+
+The root `/` redirects to `/en/`. The language switcher takes visitors to the equivalent page in the other language.
+
+## Before public launch
+
+1. Choose the company name and domain.
+2. Replace placeholder copy and founder details.
+3. Add approved founder, apiary, landscape, honey, and production photographs.
+4. Confirm product, production, export, and regulatory claims before publishing.
+5. Add a real business email/contact destination.
+6. Add privacy, legal, and any applicable alcohol-related notices appropriate to the eventual markets.
+7. Review Japanese wording and business etiquette with a fluent editor.
+
+This starter intentionally has no e-commerce, database, analytics, or contact-form backend.
+''',
+"src/content/site.ts": r'''export const company = {
+  name: "[Company Name]",
+  shortName: "[Company Name]",
+  tagline: "Rooted in Southern California. Crafted with purpose.",
+  intro:
+    "We are developing a mead company grounded in Southern California honey, thoughtful craftsmanship, and disciplined production.",
+  email: "[Business email]",
+};
+
+export const navigation = {
+  en: [
+    { href: "/en/", label: "Home", key: "home" },
+    { href: "/en/approach/", label: "Our Approach", key: "approach" },
+    { href: "/en/founders/", label: "Founders", key: "founders" },
+    { href: "/en/region/", label: "Our Region", key: "region" },
+    { href: "/en/contact/", label: "Contact", key: "contact" },
+  ],
+  ja: [
+    { href: "/ja/", label: "ホーム", key: "home" },
+    { href: "/ja/approach/", label: "私たちの姿勢", key: "approach" },
+    { href: "/ja/founders/", label: "創業者", key: "founders" },
+    { href: "/ja/region/", label: "地域と蜂蜜", key: "region" },
+    { href: "/ja/contact/", label: "お問い合わせ", key: "contact" },
+  ],
+};
+
+export const content = {
+  en: {
+    home: {
+      eyebrow: "A Southern California mead company",
+      title: "Rooted in Southern California.",
+      titleSecond: "Crafted with purpose.",
+      body:
+        "Grounded in regional honey and agricultural character, we are building a mead company that brings traditional foundations together with technical precision and careful craftsmanship.",
+      primaryCta: "Meet the founders",
+      secondaryCta: "Our approach",
+      introTitle: "A sense of place, expressed through honey.",
+      introBody:
+        "Southern California is a varied agricultural and ecological region. Its landscapes, flowering seasons, and local apiaries offer a distinctive starting point for making mead with a clear sense of origin.",
+    },
+    approach: {
+      eyebrow: "Our approach",
+      title: "Tradition, precision, and craftsmanship.",
+      intro:
+        "Our philosophy begins with respect for mead's traditions and for honey as an agricultural ingredient. We pair that foundation with disciplined production methods, thoughtful formulation, and attention to consistency.",
+      pillars: [
+        ["Traditional foundations", "We value the history and defining character of mead, while remaining attentive to the qualities of each honey."],
+        ["Technical precision", "Careful process control, measurement, and documentation support sound production decisions and repeatable quality."],
+        ["Regional character", "We aim to express the diversity of Southern California honey and the agricultural landscapes from which it comes."],
+      ],
+    },
+    founders: {
+      eyebrow: "The people behind the company",
+      title: "The founders",
+      intro:
+        "Our company brings together complementary experience in commercial mead production, science, technical problem-solving, agriculture, and product development.",
+      founders: [
+        {
+          name: "Andrew [Last Name]",
+          role: "Co-founder",
+          bio:
+            "[Replace with the approved short biography. Suggested themes: commercial meadery experience, science education, cellar operations, regional apiary relationships, and familiarity with Japanese import requirements.]",
+        },
+        {
+          name: "[Your Name]",
+          role: "Co-founder",
+          bio:
+            "[Replace with the approved short biography. Suggested themes: San Diego County roots, architecture, technical diagnostics and quality control, seven years of meadmaking, beekeeping, and regional agricultural interests.]",
+        },
+      ],
+    },
+    region: {
+      eyebrow: "Our region",
+      title: "Southern California, in all its variety.",
+      intro:
+        "From coastal sage scrub and chaparral to orchards, farms, oak woodlands, and seasonal wildflowers, Southern California contains a wide range of landscapes and flowering environments.",
+      sections: [
+        ["Honey and provenance", "We intend to build relationships with regional beekeepers and understand the origin and character of the honey used in our meads."],
+        ["A diverse agricultural landscape", "Our regional identity is not tied to a single crop or landscape. It reflects the broader mix of native vegetation, orchards, farms, and changing seasons."],
+        ["A distinct local expression", "San Diego County chaparral honey is of particular interest as one expression of the region's floral diversity."],
+      ],
+    },
+    contact: {
+      eyebrow: "Japan and business inquiries",
+      title: "Building relationships in Japan.",
+      intro:
+        "Our initial focus is to introduce the company to prospective Japanese importers, distributors, and business partners. We welcome conversations about our plans, regional honey sourcing, production approach, and potential export relationships.",
+      emailLabel: "Business inquiries",
+      note: "This website is an introduction to the company and its developing plans. Product availability, specifications, and export arrangements are subject to confirmation.",
+    },
+  },
+  ja: {
+    home: {
+      eyebrow: "南カリフォルニアのミードメーカー",
+      title: "南カリフォルニアに根ざし、",
+      titleSecond: "丁寧なものづくりを。",
+      body:
+        "地域の蜂蜜と農業の特色を大切にし、伝統を基礎としながら、技術的な精度と丁寧な craftsmanship を重視するミードづくりを目指しています。",
+      primaryCta: "創業者について",
+      secondaryCta: "私たちの取り組み",
+      introTitle: "蜂蜜を通して、その土地らしさを表現する。",
+      introBody:
+        "南カリフォルニアには、多様な自然環境と農業があります。地域の景観、花の季節、養蜂家とのつながりを、産地の個性を持つミードづくりの出発点としています。",
+    },
+    approach: {
+      eyebrow: "私たちの姿勢",
+      title: "伝統、精度、そして craftsmanship。",
+      intro:
+        "ミードの伝統と、農産物としての蜂蜜への敬意を出発点としています。その基礎の上に、丁寧な原料設計、管理された製造工程、品質の一貫性への取り組みを重ねていきます。",
+      pillars: [
+        ["伝統を基礎に", "ミードの歴史と本来の個性を尊重し、蜂蜜ごとの特徴を大切にします。"],
+        ["技術的な精度", "工程管理、測定、記録を通じて、根拠ある製造判断と安定した品質を目指します。"],
+        ["地域の個性", "南カリフォルニアの蜂蜜と、それを育む多様な農業・自然環境の特徴を表現することを目指します。"],
+      ],
+    },
+    founders: {
+      eyebrow: "会社を立ち上げる人々",
+      title: "創業者",
+      intro:
+        "商業的なミード製造、科学、技術的な問題解決、農業、製品開発に関する異なる経験を持つ二人が、互いの強みを生かして取り組みます。",
+      founders: [
+        {
+          name: "Andrew [姓]",
+          role: "共同創業者",
+          bio:
+            "[確定した略歴に差し替えてください。商業ミード製造、科学教育、醸造設備・製造管理、地域の養蜂家との関係、日本の輸入要件に関する経験などを記載する想定です。]",
+        },
+        {
+          name: "[お名前]",
+          role: "共同創業者",
+          bio:
+            "[確定した略歴に差し替えてください。サンディエゴ郡での経験、建築、技術診断・品質管理、7年間のミード製造、養蜂、地域農業への関心などを記載する想定です。]",
+        },
+      ],
+    },
+    region: {
+      eyebrow: "私たちの地域",
+      title: "多様な表情を持つ南カリフォルニア。",
+      intro:
+        "海岸沿いのセージ低木地やチャパラルから、果樹園、農場、オーク林、季節の野花まで、南カリフォルニアには多様な景観と開花環境があります。",
+      sections: [
+        ["蜂蜜と産地", "地域の養蜂家との関係を築き、使用する蜂蜜の産地と特徴を理解することを大切にします。"],
+        ["多様な農業環境", "一つの作物や景観だけを地域の象徴とするのではなく、在来植生、果樹園、農場、季節の移り変わりを含む地域全体に目を向けます。"],
+        ["地域ならではの表現", "サンディエゴ郡のチャパラル由来の蜂蜜は、この地域の植物相の多様性を示すものとして、特に関心を寄せています。"],
+      ],
+    },
+    contact: {
+      eyebrow: "日本との取り組み・法人のお問い合わせ",
+      title: "日本でのパートナーシップに向けて。",
+      intro:
+        "現在は、日本の輸入業者、販売代理店、その他の事業パートナー候補に向けて、会社の紹介と事業構想の共有を進めています。事業計画、地域の蜂蜜調達、製造方針、輸出に向けた連携について、お話しする機会を歓迎します。",
+      emailLabel: "法人・事業に関するお問い合わせ",
+      note: "本ウェブサイトは、会社および現在検討中の事業計画をご紹介するものです。製品の販売時期、仕様、輸出条件等は今後確定する予定です。",
+    },
+  },
+};
+''',
+"src/styles/global.css": r'''@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
+
+:root {
+  --paper: #f5f2e9;
+  --paper-deep: #e9e2d3;
+  --ink: #292b25;
+  --muted: #686b5e;
+  --sage: #65745a;
+  --olive: #394a39;
+  --amber: #a66e43;
+  --earth: #57483b;
+  --line: rgba(57, 74, 57, .18);
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "DM Sans", Arial, sans-serif;
+  --jp: "Noto Sans JP", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.7;
+}
+body[lang="ja"] { font-family: var(--jp); }
+a { color: inherit; }
+img { max-width: 100%; }
+.site-shell { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); background: rgba(245,242,233,.94); }
+.header-inner { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.brand { text-decoration: none; display: flex; flex-direction: column; line-height: 1.2; }
+.brand strong { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; letter-spacing: .02em; }
+.brand span { color: var(--muted); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; margin-top: 5px; }
+.header-right { display: flex; align-items: center; gap: 26px; }
+.nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.nav a, .language a { font-size: .82rem; text-decoration: none; color: var(--muted); }
+.nav a:hover, .nav a[aria-current="page"], .language a[aria-current="page"] { color: var(--olive); }
+.language { display: flex; gap: 9px; white-space: nowrap; }
+.language a + a { border-left: 1px solid var(--line); padding-left: 9px; }
+.hero { position: relative; min-height: 590px; display: flex; align-items: center; overflow: hidden; background: var(--olive); color: #fff; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,39,29,.78), rgba(25,39,29,.25)), url('/images/hero-landscape.jpg') center 48% / cover; opacity: .96; }
+.hero-inner { position: relative; z-index: 1; padding-block: 100px; }
+.eyebrow { color: var(--amber); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 18px; }
+.hero .eyebrow { color: #e7c49c; }
+.hero h1 { max-width: 760px; margin: 0; font-family: var(--serif); font-size: clamp(2.8rem, 7vw, 5.7rem); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; }
+.hero h1 span { display: block; color: #e5d6b9; }
+.hero-copy { max-width: 620px; color: rgba(255,255,255,.88); font-size: 1.05rem; margin: 28px 0 32px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 20px; border: 1px solid transparent; text-decoration: none; font-size: .85rem; font-weight: 600; }
+.button-primary { background: var(--paper); color: var(--olive); }
+.button-secondary { border-color: rgba(255,255,255,.65); color: white; }
+.section { padding-block: 88px; }
+.section-muted { background: var(--paper-deep); }
+.section-heading { max-width: 720px; margin-bottom: 34px; }
+h2, h3 { font-weight: 500; }
+h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.16; margin: 0 0 18px; color: var(--olive); }
+h3 { font-size: 1.2rem; color: var(--olive); margin: 0 0 10px; }
+.lead { font-size: 1.08rem; color: var(--muted); }
+.prose { max-width: 780px; color: var(--muted); }
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { border: 1px solid var(--line); padding: 28px; background: rgba(255,255,255,.28); }
+.card p { color: var(--muted); margin-bottom: 0; }
+.founder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.founder-card { border-top: 2px solid var(--sage); padding-top: 24px; }
+.founder-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--paper-deep); margin-bottom: 20px; }
+.role { color: var(--amber); font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
+.page-hero { padding-block: 92px 64px; background: var(--paper-deep); }
+.page-hero h1 { font-family: var(--serif); font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.1; color: var(--olive); max-width: 850px; margin: 0; }
+.page-content { padding-block: 56px 96px; }
+.region-image { width: 100%; max-height: 440px; object-fit: cover; margin: 18px 0 40px; background: var(--paper-deep); }
+.contact-panel { background: var(--olive); color: white; padding: clamp(28px, 6vw, 60px); }
+.contact-panel h2 { color: white; }
+.contact-panel p { color: rgba(255,255,255,.8); }
+.contact-panel a { color: #f1d4ae; }
+.site-footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--muted); font-size: .78rem; }
+.footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.placeholder-note { border-left: 3px solid var(--amber); padding: 12px 16px; background: rgba(166,110,67,.08); color: var(--earth); font-size: .9rem; }
+[lang="ja"] .hero h1, [lang="ja"] h2, [lang="ja"] .page-hero h1 { font-family: var(--jp); letter-spacing: 0; }
+@media (max-width: 860px) {
+  .header-inner { align-items: flex-start; padding-block: 20px; flex-direction: column; gap: 14px; }
+  .header-right { width: 100%; justify-content: space-between; gap: 12px; }
+  .nav { gap: 12px; }
+  .card-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .container { width: min(100% - 32px, 1120px); }
+  .header-right { align-items: flex-start; flex-direction: column-reverse; }
+  .nav { gap: 10px 16px; }
+  .nav a { font-size: .76rem; }
+  .hero { min-height: 560px; }
+  .hero-inner { padding-block: 76px; }
+  .section { padding-block: 64px; }
+  .founder-grid { grid-template-columns: 1fr; }
+  .page-hero { padding-block: 68px 48px; }
+}
+''',
+"src/layouts/BaseLayout.astro": r'''---
+import "../styles/global.css";
+import { company, navigation } from "../content/site";
+
+const { lang = "en", page = "home", title } = Astro.props;
+const isJapanese = lang === "ja";
+const navItems = navigation[lang];
+const alternatePrefix = isJapanese ? "/en" : "/ja";
+const currentPath = Astro.url.pathname;
+const pageKey = page;
+const alternatePath = pageKey === "home" ? `${alternatePrefix}/` : `${alternatePrefix}/${pageKey}/`;
+const pageTitle = title ? `${title} | ${company.name}` : company.name;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={isJapanese ? "南カリフォルニアの蜂蜜を大切にするミードメーカー。" : "A Southern California mead company grounded in regional honey, technical precision, and craftsmanship."} />
+    <title>{pageTitle}</title>
+  </head>
+  <body lang={lang}>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href={`/${lang}/`} aria-label={company.name}>
+            <strong>{company.name}</strong>
+            <span>{isJapanese ? "南カリフォルニア" : "Southern California"}</span>
+          </a>
+          <div class="header-right">
+            <nav class="nav" aria-label={isJapanese ? "メインナビゲーション" : "Main navigation"}>
+              {navItems.map((item) => (
+                <a href={item.href} aria-current={pageKey === item.key ? "page" : undefined}>{item.label}</a>
+              ))}
+            </nav>
+            <div class="language" aria-label="Language">
+              <a href={currentPath.replace(/^\/(en|ja)\//, "/en/")} aria-current={!isJapanese ? "page" : undefined}>EN</a>
+              <a href={currentPath.replace(/^\/(en|ja)\//, "/ja/")} aria-current={isJapanese ? "page" : undefined}>日本語</a>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span>© {new Date().getFullYear()} {company.name}</span>
+          <span>{isJapanese ? "南カリフォルニア、アメリカ合衆国" : "Southern California, United States"}</span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+''',
+"src/pages/index.astro": r'''---
+return Astro.redirect("/en/");
+---
+''',
+"src/pages/en/index.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { company, content } from "../../content/site";
+const c = content.en.home;
+---
+<BaseLayout lang="en" page="home">
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1>{c.title}<span>{c.titleSecond}</span></h1>
+      <p class="hero-copy">{c.body}</p>
+      <div class="actions">
+        <a class="button button-primary" href="/en/founders/">{c.primaryCta}</a>
+        <a class="button button-secondary" href="/en/approach/">{c.secondaryCta}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container section-heading">
+      <p class="eyebrow">Our point of origin</p>
+      <h2>{c.introTitle}</h2>
+      <p class="lead">{c.introBody}</p>
+    </div>
+  </section>
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">What guides us</p>
+        <h2>Traditional foundations. Technical care. Regional character.</h2>
+      </div>
+      <div class="card-grid">
+        <article class="card"><h3>Tradition</h3><p>Respect for mead's foundations and honey as an agricultural ingredient.</p></article>
+        <article class="card"><h3>Precision</h3><p>Disciplined methods, careful measurement, and attention to quality.</p></article>
+        <article class="card"><h3>Place</h3><p>A connection to Southern California's diverse landscapes, apiaries, and agriculture.</p></article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+''',
+"src/pages/ja/index.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.home;
+---
+<BaseLayout lang="ja" page="home">
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1>{c.title}<span>{c.titleSecond}</span></h1>
+      <p class="hero-copy">{c.body}</p>
+      <div class="actions">
+        <a class="button button-primary" href="/ja/founders/">{c.primaryCta}</a>
+        <a class="button button-secondary" href="/ja/approach/">{c.secondaryCta}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container section-heading">
+      <p class="eyebrow">私たちの出発点</p>
+      <h2>{c.introTitle}</h2>
+      <p class="lead">{c.introBody}</p>
+    </div>
+  </section>
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">大切にしていること</p>
+        <h2>伝統を基礎に。技術を大切に。地域の個性を表現する。</h2>
+      </div>
+      <div class="card-grid">
+        <article class="card"><h3>伝統</h3><p>ミードの伝統と、農産物としての蜂蜜への敬意。</p></article>
+        <article class="card"><h3>精度</h3><p>丁寧な工程管理、測定、品質への取り組み。</p></article>
+        <article class="card"><h3>土地</h3><p>南カリフォルニアの多様な自然、養蜂、農業とのつながり。</p></article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+''',
+"src/pages/en/approach.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.en.approach;
+---
+<BaseLayout lang="en" page="approach" title="Our Approach">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container card-grid">{c.pillars.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div></section>
+</BaseLayout>
+''',
+"src/pages/ja/approach.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.approach;
+---
+<BaseLayout lang="ja" page="approach" title="私たちの姿勢">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container card-grid">{c.pillars.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div></section>
+</BaseLayout>
+''',
+"src/pages/en/founders.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.en.founders;
+---
+<BaseLayout lang="en" page="founders" title="Founders">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container founder-grid">{c.founders.map((f) => <article class="founder-card"><div class="founder-photo"></div><p class="role">{f.role}</p><h2>{f.name}</h2><p class="prose">{f.bio}</p></article>)}</div></section>
+</BaseLayout>
+''',
+"src/pages/ja/founders.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.founders;
+---
+<BaseLayout lang="ja" page="founders" title="創業者">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container founder-grid">{c.founders.map((f) => <article class="founder-card"><div class="founder-photo"></div><p class="role">{f.role}</p><h2>{f.name}</h2><p class="prose">{f.bio}</p></article>)}</div></section>
+</BaseLayout>
+''',
+"src/pages/en/region.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.en.region;
+---
+<BaseLayout lang="en" page="region" title="Our Region">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container">
+    <div class="placeholder-note">Photography placeholder: use a varied mix of native vegetation, orchards, farms, apiaries, and seasonal landscapes—not only dry chaparral or vineyard rows.</div>
+    <img class="region-image" src="/images/region-landscape.jpg" alt="Southern California's varied agricultural and natural landscapes" />
+    <div class="card-grid">{c.sections.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div>
+  </div></section>
+</BaseLayout>
+''',
+"src/pages/ja/region.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content } from "../../content/site";
+const c = content.ja.region;
+---
+<BaseLayout lang="ja" page="region" title="地域と蜂蜜">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container">
+    <div class="placeholder-note">写真の差し替え箇所：在来植生、果樹園、農場、養蜂、季節ごとの景観をバランスよく使用してください。</div>
+    <img class="region-image" src="/images/region-landscape.jpg" alt="南カリフォルニアの多様な農業と自然の景観" />
+    <div class="card-grid">{c.sections.map(([title, body]) => <article class="card"><h3>{title}</h3><p>{body}</p></article>)}</div>
+  </div></section>
+</BaseLayout>
+''',
+"src/pages/en/contact.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content, company } from "../../content/site";
+const c = content.en.contact;
+---
+<BaseLayout lang="en" page="contact" title="Contact">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container"><div class="contact-panel"><h2>{c.emailLabel}</h2><p><a href={`mailto:${company.email}`}>{company.email}</a></p><p>{c.note}</p></div></div></section>
+</BaseLayout>
+''',
+"src/pages/ja/contact.astro": r'''---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { content, company } from "../../content/site";
+const c = content.ja.contact;
+---
+<BaseLayout lang="ja" page="contact" title="お問い合わせ">
+  <section class="page-hero"><div class="container"><p class="eyebrow">{c.eyebrow}</p><h1>{c.title}</h1><p class="lead">{c.intro}</p></div></section>
+  <section class="page-content"><div class="container"><div class="contact-panel"><h2>{c.emailLabel}</h2><p><a href={`mailto:${company.email}`}>{company.email}</a></p><p>{c.note}</p></div></div></section>
+</BaseLayout>
+''',
+"public/images/README.txt": r'''Add approved photographs here. Suggested filenames:
+- hero-landscape.jpg
+- region-landscape.jpg
+- andrew.jpg
+- cofounder.jpg
+
+Use a balanced mix of green seasonal landscapes, native vegetation, orchards, apiaries, honey, and production details. Avoid generic desert imagery and repetitive monoculture/vineyard imagery. Do not use unlicensed photographs.
+'''
+}
+for rel, content in files.items():
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+
+zip_path = Path("/mnt/data/socal-mead-site-starter.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in root.rglob("*"):
+        if p.is_file():
+            z.write(p, p.relative_to(root.parent))
+print(f"Created {zip_path} ({zip_path.stat().st_size:,} bytes)")
